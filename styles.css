@@ -227,3 +227,50 @@ dialog.history{width:min(630px,calc(100% - 32px))}
 @media(max-width:355px){.inputwrap .date-display{left:10px}}
 body.bigview #toast{bottom:calc(86px + env(safe-area-inset-bottom))}
 @media(max-width:355px){.ref span{max-width:89px}.ref{padding-left:0}.heading h1{font-size:clamp(1rem,5.25vw,1.15rem)}}
+
+/* Oferta PreSense. El resumen abre los importes editables. */
+.plan-summary{display:block;width:100%;margin-top:14px;padding:15px var(--pad) 14px;text-align:left;background:#fff;border:1px solid var(--line);border-radius:16px;box-shadow:0 2px 4px #18243f06;font-variant-numeric:tabular-nums}
+.plan-summary:hover{border-color:#f18096}
+.plan-lead{display:flex;align-items:center;justify-content:space-between;gap:8px;font-size:.95rem;letter-spacing:-.025em}
+.plan-lead .icon{width:16px;height:16px;color:var(--active)}
+.plan-figures{display:flex;align-items:stretch;width:100%;margin:13px 0 10px;justify-content:space-between}
+.plan-figures>span{display:flex;flex-direction:column;gap:5px;flex:1;min-width:0}
+.plan-figures>span+span{border-left:1px solid #e4e6eb;padding-left:4%}
+.plan-figures>span:last-child{flex:.95}
+.plan-figures b{font-size:clamp(1rem,1.42vw,1.18rem);letter-spacing:-.037em;overflow-wrap:anywhere;line-height:1.24}
+.plan-figures>span:nth-child(2) b{color:var(--active)}
+.plan-summary small{display:block;font-size:.79rem;line-height:1.35;color:#616977}
+.plan-summary>small:empty{display:none}
+#equipmentLabel{font-weight:600;line-height:1.45;font-size:.91rem;padding:10px 12px;border-radius:9px;color:#434c5a;background:#f4f6f9;letter-spacing:-.016em;margin-bottom:17px}
+.mode-menu{border-bottom:1px solid var(--line);margin:0 0 16px}
+#priceDescription{margin-bottom:13px}
+.part-prices .currency{font-variant-numeric:tabular-nums}
+.base-total{display:flex;align-items:center;gap:5px 16px;justify-content:space-between;font-size:.9rem;letter-spacing:-.02em;color:#202633;padding:13px;margin:17px 0 9px;border-radius:9px;background:#fff2f5;flex-wrap:wrap}
+.base-total strong{font-variant-numeric:tabular-nums;white-space:nowrap}
+.base-total strong:last-child{color:#bd0024}
+.plan-tools{gap:4px 12px;padding:6px 0 10px;border-bottom:1px solid var(--line);margin:8px 0 0}
+.plan-tools .link{min-height:36px}
+.plan-tools .icon{width:15px;height:15px}
+@media(max-width:540px){
+ .plan-summary{margin-top:12px;padding:14px var(--pad) 13px}
+ .plan-lead{font-size:.91rem}
+ .plan-figures{margin:12px 0 8px}
+ .plan-figures>span+span{padding-left:3%}
+ .plan-figures>span:last-child{flex:.93}
+ .plan-summary small{font-size:clamp(.685rem,2.95vw,.775rem);letter-spacing:-.015em}
+ .plan-figures b{font-size:clamp(.91rem,4.1vw,1.1rem)}
+ .base-total{padding:11px 10px;gap:6px 8px;font-size:.85rem}
+ .plan-tools .link{font-size:.79rem}
+ .part-prices .cost-name:not(:first-of-type){padding-top:2px}
+ #priceDescription{margin-bottom:5px}
+}
+@media(max-width:375px){
+ .plan-tools{gap:3px 8px}
+ .plan-tools .link{font-size:.76rem;gap:4px}
+ .plan-tools .link .icon{display:none}
+ .plan-figures>span+span{padding-left:2.5%}
+ .plan-summary{padding-inline:13px}
+ .plan-figures>span:last-child{flex:1}
+ .base-total{font-size:.8rem}
+}
+@media(max-width:425px){#body-offer>.grid>.field{grid-column:1/-1}}

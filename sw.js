@@ -3,12 +3,12 @@
 const ROOT=self.registration.scope;
 const PREFIX='presupuestos-alarmas:'+new URL(ROOT).pathname+':';
 // Cambiar la revisión al publicar archivos nuevos para renovar la caché completa.
-const CACHE=PREFIX+'v3-2';
+const CACHE=PREFIX+'v4-1';
 const toURL=path=>new URL(path,ROOT).href;
 const RESOURCES=[
- 'index.html','manifest.webmanifest','base.css','styles.css','tarifas.css','instalar.css',
- 'instalar.js','app.js?v=3','document.js?v=2','model.js?v=3','tarifas.js?v=3',
- 'acceso.css','acceso.js','contenido.js',
+ 'index.html','manifest.webmanifest','base.css','styles.css?v=4','tarifas.css','instalar.css',
+ 'instalar.js','app.js?v=4','document.js?v=4','model.js?v=4','tarifas.js?v=3',
+ 'acceso.css','acceso.js','contenido.js?v=4',
  'assets/icons.js','assets/resources.js','assets/qr.js','assets/marca.png','assets/equipo.png',
  'assets/negocio.svg','assets/vivienda.svg','assets/R.woff','assets/T.woff','assets/B.woff','assets/U.woff',
  'app-192.png','app-512.png','app-maskable.png','app-180.png'

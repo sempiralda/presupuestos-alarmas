@@ -82,7 +82,7 @@ function compose(q){
   if(classic){
    const tw=text(v,m,y+13,13.4,'U','#151515','left',wide);line(m,y+14.6,m+tw,'#151515',.65);y+=20
   }else{
-   rect(m,y+2,3.8,15.2,red,null,1,1.8);text(v,m+12,y+15,14.4,'B');y+=compact?21:27
+   rect(m,y+2,3.8,15.2,red,null,1,1.8);text(v,m+12,y+15,14.4,'B',ink,'left',wide-12);y+=compact?21:27
   }
  }
  if(classic){
@@ -117,7 +117,7 @@ function compose(q){
  const base=q.base.filter(i=>i.qty>0),additional=q.extras.filter(i=>i.qty>0);
  function items(arr,more){
   if(!arr.length)return;
-  let label=more?'Elementos adicionales incluidos':(classic?'Elementos '+(house?'Alarma para Vivienda':'Alarma para Empresa')+(q.anti?' + anti-inhibición':''):'Equipo incluido'+(q.anti?' + anti-inhibición':''));
+  let label=more?'Elementos adicionales incluidos':Model.equipmentName(q);
   if(classic)label+=':';
   const face=classic?'T':'R',size=classic?12.5:10.7,leading=classic?15.7:compact?13:14.3;
   const row=i=>{
@@ -198,12 +198,44 @@ function compose(q){
   const noBase=fields.every(k=>cents(q[k])==null&&cents(q[k+'Old'])==null);
   if(settings.mode==='none'||(noBase&&!extra.paid&&(extra.lines.length||settings.appendix!=='off')))return;
   const hl=noBase&&extra.paid?'Total de extras y packs':clean(q.headline)||'Oferta especial',tax=q.vat;
-  if(extra.lines.length){
-   const legalLines=legal?lines(legal,wide,'R',classic?8:7.9).length:0;
-   const contactH=classic?45+(contact?lines(contact,wide,'R',10.2).length*13:0):
-     (clean(advisor.name)||contact?Math.max(qr?51:30,18+(contact?lines(contact,wide-(qr?68:0),'R',10.3).length*14:0))+6:0);
-   const reserve=(classic?103:101)+contactH+(legal?Math.min(185,legalLines*10.2+12):0);
-   if(y+reserve>foot&&y>foot-370)next();
+  // Solo el modo detallado desglosa los dos productos. Los extras ya están incluidos en pricing.
+  const breakdown=detail&&q.byPart;
+  const rows=breakdown?Model.partKeys(q).map(k=>[
+   k==='primary'?Model.mainName(q.type):Model.fullName,cents(q.parts[k].install),cents(q.parts[k].monthly)
+  ]):[];
+  if(breakdown&&extra.paid)rows.push(['Extras y packs',extra.install,extra.monthly]);
+  const rowHeight=compact?15.6:17.2;
+  const cardH=(compact?74:81)+rowHeight*rows.length;
+  const boxH=breakdown?cardH+12:classic?103:compact?101:118;
+  const legalLines=legal?lines(legal,wide,'R',classic?8:7.9).length:0;
+  const contactH=classic?45+(contact?lines(contact,wide,'R',10.2).length*13:0):
+    (clean(advisor.name)||contact?Math.max(qr?51:30,18+(contact?lines(contact,wide-(qr?68:0),'R',10.3).length*14:0))+(compact?6:10):0);
+  const reserve=boxH+contactH+(legal?Math.min(185,legalLines*10.2+12):0);
+  if(y+reserve>foot&&y>foot-370)next();
+  if(breakdown){
+   ensure(boxH);
+   const left=m+14,end=right-14,equipment=end-120;
+   const boxLine=classic?'#b8bbc0':'#f1c5cb';
+   rect(m,y,wide,cardH,classic?'#ffffff':'#fff5f6',classic?'#191c25':'#f5aeba',classic?1.15:.9,classic?0:9);
+   text(hl,left,y+20,classic?15:13.6,classic?'U':'B',classic?ink:red,'left',wide-155);
+   text(tax,end,y+19,9.5,'B',classic?red:muted,'right',115);
+   const header=y+(compact?35:38);
+   text('Concepto',left,header,9,'B',muted);
+   text('Equipo e instalación',equipment,header,9,'B',muted,'right');
+   text('Cuota mensual',end,header,9,'B',muted,'right');
+   line(left,header+5,end,boxLine,.65);
+   rows.forEach(([name,initial,fee],i)=>{
+    const yy=header+2+(i+1)*rowHeight;
+    text(name,left,yy,classic?11.2:10.1,classic?'T':'R',ink,'left',wide-258);
+    text(money(initial),equipment,yy,10.4,'R',ink,'right',98);
+    text(money(fee),end,yy,10.4,'R',ink,'right',98);
+   });
+   const total=y+cardH-(compact?10:12);
+   line(left,total-16,end,boxLine,.85);
+   text('Total',left,total,12.4,classic?'U':'B',ink);
+   text(money(pricing[0].now),equipment,total,14.4,classic?'U':'B',red,'right',109);
+   text(money(pricing[1].now),end,total,14.4,classic?'U':'B',red,'right',109);
+   y+=boxH;return
   }
   if(classic){
    ensure(100);rect(m,y,wide,88,'#ffffff','#161616',1.25);

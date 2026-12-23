@@ -20,6 +20,12 @@ Es un bloqueo local para una web estática pública. Un PIN corto ofrece protecc
 
 Los datos se guardan en el navegador o aplicación que uses. En algunos dispositivos, la aplicación instalada y el navegador tienen almacenamientos independientes. Guarda una copia de los PDF importantes antes de borrar los datos del sitio.
 
+## Oferta PreSense
+
+Al crear un presupuesto, **Vivienda** selecciona el Kit PreSense con IVA incluido y 24 meses de permanencia. **Negocio** selecciona la Alarma PreSense sin IVA y 36 meses. Ambas opciones incorporan el sistema anti-inhibición Full PreSense. El resumen muestra los importes de equipo y cuota mensual, con los extras que tengan precio.
+
+Pulsa el resumen para abrir **Oferta económica**. Puedes modificar los importes por producto, introducir un precio global con descuento o recuperar los valores originales con **Restablecer PreSense**. Los cambios de cada tipo se mantienen al alternar entre vivienda y negocio. El historial conserva las condiciones económicas de los presupuestos anteriores.
+
 ## Uso
 
 1. Selecciona **Vivienda** o **Negocio** y rellena los datos del cliente.

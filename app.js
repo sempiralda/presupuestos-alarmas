@@ -1,4 +1,4 @@
-(function(){
+globalThis.startQuote = function(lockApp,remembered){
 'use strict';
 const $=s=>document.querySelector(s), $$=s=>Array.from(document.querySelectorAll(s));
 const {safe:e,money,cents,prices,date,clean}=Doc, {catalogue,products,fresh}=Model;
@@ -31,7 +31,7 @@ let expanded={...defaultOpen};
 const getProp=(key,obj=q)=>key.split('.').reduce((value,k)=>value[k],obj);
 const setProp=(key,val,obj=q)=>{const a=key.split('.');if(a.length===1)obj[key]=val;else obj[a[0]][a[1]]=val};
 function icon(name){return '<svg class="icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">'+(glyphs[name]||'')+'</svg>'}
-$$('[data-icon]').forEach(n=>n.insertAdjacentHTML('afterbegin',icon(n.dataset.icon)));
+$$('[data-icon]').filter(n=>!n.querySelector('svg')).forEach(n=>n.insertAdjacentHTML('afterbegin',icon(n.dataset.icon)));
 const shareOK=typeof navigator.share==='function'&&typeof File==='function';
 if(!shareOK)$$('.share').forEach(el=>el.hidden=true);
 function toast(message,error=false){
@@ -411,7 +411,7 @@ function editRef(){
  })
 }
 function showProfile(){
- modal('Mis datos de asesor','<p>Estos datos aparecerán en el presupuesto actual y en los próximos que prepares.</p><div class="spaced">'+advisorFields()+'</div>',{
+ modal('Mis datos de asesor','<p>Estos datos aparecerán en el presupuesto actual y en los próximos que prepares.</p><div class="spaced">'+advisorFields()+'</div><div class="access-settings">'+action('lock-app','Bloquear app','LockKeyhole')+'<p>Al volver a entrar, se pedirá el PIN. Los presupuestos se conservarán.</p></div>',{
   label:'Guardar datos',icon:'Save',action:()=>{
    const info={};for(const key of ['name','phone','email','qr'])info[key]=fieldVal('advisor.'+key);
    if(info.email&&!dialog.querySelector('[type=email]').validity.valid)return problem('Revisa el correo electrónico del asesor.');
@@ -611,6 +611,14 @@ document.addEventListener('click',ev=>{
   case 'new':chooseNew();break;
   case 'save':saveQuote();break;
   case 'profile':showProfile();break;
+  case 'lock-app':
+   btn.disabled=true;
+   if(saveTimer)keep();
+   lockApp().catch(()=>{
+    btn.disabled=false;
+    problem('No se pudo borrar el acceso guardado. Vuelve a intentarlo.');
+   });
+   break;
   case 'save-profile':saveProfile();break;
   case 'ref':editRef();break;
   case 'type':changeType(value);break;
@@ -657,4 +665,5 @@ window.addEventListener('visibilitychange',()=>{if(document.visibilityState==='h
 more=!!(q.address||q.contactName);
 render();
 if(!storeOK)showStorageWarning();
-})();
+if(!remembered)toast('Este navegador no ha podido guardar el acceso. Tendrás que introducir el PIN la próxima vez.',true);
+};

@@ -7,21 +7,68 @@
 <meta name="robots" content="noindex,nofollow">
 <title>Presupuestos de alarmas · Verisure</title>
 <meta name="description" content="Prepara presupuestos personalizados de alarmas para viviendas y negocios y descárgalos en PDF.">
-<link rel="icon" type="image/png" href="assets/marca.png">
+<link rel="manifest" href="./manifest.webmanifest">
+<link rel="icon" type="image/png" sizes="192x192" href="./app-192.png">
+<link rel="apple-touch-icon" sizes="180x180" href="./app-180.png">
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-title" content="Presupuestos">
+<meta name="apple-mobile-web-app-status-bar-style" content="default">
 <link rel="preload" href="assets/R.woff" as="font" type="font/woff" crossorigin>
 <link rel="preload" href="assets/B.woff" as="font" type="font/woff" crossorigin>
 <link rel="stylesheet" href="base.css">
 <link rel="stylesheet" href="styles.css">
 <link rel="stylesheet" href="tarifas.css">
+<link rel="stylesheet" href="instalar.css">
+<link rel="stylesheet" href="acceso.css">
 <script defer src="assets/icons.js"></script>
+<script defer src="instalar.js"></script>
 <script defer src="assets/resources.js"></script>
 <script defer src="assets/qr.js"></script>
-<script defer src="model.js"></script>
-<script defer src="tarifas.js"></script>
+<script defer src="model.js?v=3"></script>
+<script defer src="tarifas.js?v=3"></script>
 <script defer src="document.js?v=2"></script>
-<script defer src="app.js?v=2"></script>
+<script defer src="app.js?v=3"></script>
+<script defer src="contenido.js"></script>
+<script defer src="acceso.js"></script>
 </head>
 <body>
+<section id="access" aria-labelledby="gateTitle">
+ <div id="boot" role="status"><span class="loader" aria-hidden="true"></span> Abriendo presupuestos…</div>
+ <div id="gate" hidden>
+  <div class="entry-card">
+   <div class="entry-art" aria-hidden="true">
+    <img class="entry-home" src="assets/vivienda.svg" alt="">
+    <img class="entry-shop" src="assets/negocio.svg" alt="">
+    <img class="entry-icon" src="app-192.png" width="72" height="72" alt="">
+   </div>
+   <div class="entry-content">
+    <img class="entry-logo" src="assets/marca.png" alt="Verisure" width="98" height="43">
+    <h1 id="gateTitle">Presupuestos de alarmas</h1>
+    <p class="entry-intro">Introduce tu PIN de 6 dígitos para acceder.</p>
+    <form id="unlockForm" autocomplete="off" novalidate>
+     <label class="entry-input">
+      <input id="passcode" type="password" aria-label="PIN de acceso de 6 dígitos" autocomplete="off" inputmode="numeric" pattern="[0-9]{6}" maxlength="6" required spellcheck="false" autocapitalize="off" enterkeyhint="go" aria-describedby="unlockError">
+      <span class="pin-cells" aria-hidden="true"><i></i><i></i><i></i><i></i><i></i><i></i></span>
+     </label>
+     <p id="unlockError" role="alert"></p>
+     <button id="submitCode" type="submit" class="btn primary"><i data-icon="LockKeyhole"></i><span>Desbloquear</span></button>
+    </form>
+    <p id="rememberNote">Recordaremos el acceso en este navegador.</p>
+   </div>
+  </div>
+  <div class="entry-install">
+   <button id="installApp" class="btn" type="button" aria-label="Instalar app" title="Instalar app" hidden>
+    <svg viewBox="0 0 24 24" class="icon" stroke="currentColor" stroke-width="2" fill="none" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 3H6a2 2 0 0 0-2 2v14a2 2 0 0 0 2 2h10a2 2 0 0 0 2-2v-3M10 17h2M18 3v9m-4-4 4 4 4-4"/></svg>
+    <span>Instalar<em> app</em></span>
+   </button>
+  </div>
+ </div>
+ <div id="bootIssue" role="alert" hidden><p>La aplicación no se ha podido abrir. Comprueba la conexión y vuelve a intentarlo en un navegador actualizado.</p><button class="btn primary" type="button" id="retryAccess">Reintentar</button></div>
+ <noscript>Activa JavaScript para abrir la aplicación.</noscript>
+</section>
+
+<template id="editorTemplate">
 <header class="mainbar">
  <div class="topwrap">
   <div class="brand"><img src="assets/marca.png" alt="Verisure" width="92" height="40"><strong>Presupuestos</strong></div>
@@ -38,6 +85,7 @@
 <main>
  <section class="builder" id="builder" aria-label="Editor de presupuestos">
   <div class="editor">
+   <div id="offlineNote" role="status" hidden>Sin conexión · Puedes seguir creando presupuestos y PDF.</div>
    <div class="heading">
     <h1 id="quoteTitle">Nuevo presupuesto</h1>
     <button class="ref" data-act="ref" title="Editar número de presupuesto"><span id="ref"></span><i data-icon="Pencil"></i></button>
@@ -93,6 +141,28 @@
 </footer>
 <dialog id="dialog" aria-labelledby="modalTitle"></dialog>
 <div id="toast" role="status" aria-live="polite"></div>
-<noscript>Activa JavaScript para crear tu presupuesto.</noscript>
+</template>
+<dialog id="installGuide" aria-labelledby="installHeading" aria-describedby="installLead">
+ <div class="modal-heading">
+  <h2 id="installHeading">Instalar app</h2>
+  <button type="button" id="closeInstall" class="iconbtn" data-icon="X" aria-label="Cerrar instrucciones"></button>
+ </div>
+ <div class="dialog-body">
+  <div class="install-id">
+   <img src="./app-192.png" width="56" height="56" alt="">
+   <div><strong>Presupuestos de alarmas</strong><p id="installLead">Crea presupuestos y descarga el PDF desde tu pantalla de inicio.</p></div>
+  </div>
+  <section id="installManual">
+   <h3 id="installPlatform"></h3>
+   <ol id="installSteps"></ol>
+  </section>
+  <p id="installStatus" role="status" aria-live="polite"></p>
+  <label id="installUrlBox" class="field" hidden><span>Enlace de la web</span><input id="installUrl" type="text" readonly></label>
+ </div>
+ <div class="modalfoot">
+  <button type="button" class="btn border" id="copyAppLink" data-icon="Copy">Copiar enlace</button>
+  <button type="button" class="btn primary" id="installConfirm">Entendido</button>
+ </div>
+</dialog>
 </body>
 </html>

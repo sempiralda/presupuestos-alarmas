@@ -1,0 +1,68 @@
+/* Instalación y modo de aplicación */
+.mainbar{padding-top:env(safe-area-inset-top)}
+#installApp{background:var(--rose);border-color:#ffc8d3;color:var(--active);font-weight:650;letter-spacing:-.01em;white-space:nowrap;gap:7px;min-height:39px;padding:0 12px}
+#installApp em{font-style:normal}
+#installApp:hover{background:#ffe5eb;border-color:#faa6b6}
+#installApp .icon{width:19px;height:19px}
+#installApp span{display:inline}
+#installGuide{width:min(450px,calc(100% - 28px))}
+#installGuide .modal-heading{padding-bottom:12px}
+#installGuide .dialog-body{padding-bottom:18px}
+.install-id{display:flex;gap:14px;align-items:center;margin-bottom:19px}
+.install-id img{flex:none}
+.install-id strong{font-size:1rem;letter-spacing:-.02em}
+#installLead{font-size:.875rem;line-height:1.45;color:#5d6573;margin:4px 0 0}
+#installPlatform{font-size:.935rem}
+#installSteps{list-style:none;padding:0;margin:13px 0 19px;counter-reset:step}
+#installSteps li{display:flex;align-items:flex-start;gap:11px;font-size:.9rem;line-height:1.55;color:#333b48;counter-increment:step}
+#installSteps li+li{margin-top:12px}
+#installSteps li::before{display:grid;place-items:center;content:counter(step);border-radius:50%;line-height:1;color:#c40026;background:#ffedf1;font-size:.8rem;font-weight:700;width:23px;height:23px;flex-shrink:0}
+#installStatus{border-radius:9px;padding:10px 12px;font-size:.825rem;background:#f3f5f8;line-height:1.45;color:#4a5260}
+#installStatus[data-state=ready]{color:#166147;background:#edf8f3}
+#installGuide .modalfoot{flex-wrap:nowrap}
+#installUrlBox{margin-top:14px}
+#installUrl{font-size:.8rem}
+#offlineNote{margin-top:14px;line-height:1.45;padding:10px 12px;font-size:.82rem;border:1px solid #e0e5eb;border-radius:10px;background:white;color:#555e6d}
+@media(min-width:931px) and (max-width:1120px),(min-width:701px) and (max-width:930px){
+ #installApp em{display:none}
+ #installApp{font-size:.83rem;padding:0 8px;gap:5px}
+ .brand,.brand strong{gap:12px}
+ .actions .btn{padding-inline:9px}
+ .actions{gap:4px}
+ .topwrap{gap:10px}
+ .profile{margin-left:2px}
+}
+@media(min-width:701px) and (max-width:800px){
+ .actions .btn.plain span{display:none}
+ .actions .btn.plain{width:39px;padding:0}
+}
+@media(max-width:700px){
+ #installApp{width:auto;padding-inline:9px;min-height:36px;height:36px;gap:5px;font-size:.825rem;margin-right:3px}
+ #installApp .icon{width:17px;height:17px}
+ #installApp em{display:none}
+}
+@media(max-width:529px){
+ .topwrap:has(#installApp:not([hidden])) .brand strong{display:none}
+}
+@media(max-width:390px){
+ .actions{gap:1px}
+ .actions .btn:not(#installApp){width:36px}
+ .profile{margin-left:3px}
+ #installApp{font-size:.8rem;padding-inline:8px;gap:4px}
+}
+@media(max-width:358px){
+ .topwrap{gap:5px}
+ .actions{gap:0}
+ .brand img{width:66px}
+ #installApp{padding-inline:7px}
+ #installApp .icon{display:none}
+ #installGuide .modalfoot .btn{padding-inline:9px;font-size:.81rem}
+}
+@media(max-width:320px){
+ .actions .btn:not(#installApp){width:32px}
+ .brand img{width:60px}
+}
+@media(display-mode:standalone),(display-mode:fullscreen),(display-mode:minimal-ui),(display-mode:window-controls-overlay){
+ #installApp{display:none!important}
+ .bigview .viewhead{padding-top:env(safe-area-inset-top)}
+}

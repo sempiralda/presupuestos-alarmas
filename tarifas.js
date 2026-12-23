@@ -1,43 +1,6 @@
 /* Catálogo de la tabla aportada. Precios en céntimos. Un hueco nunca se interpreta como 0 €. */
-(function(){
+globalThis.initQuoteRates = function(entries){
 'use strict';
-const entries=[
- // Clave, descripción, bajo, medio, alto, cuota, pictograma.
- ['sentinel','Alarma Sentinel',79,109,129,2.50,'Shield'],
- ['arloOut','Cámara Arlo Essential Exterior',129,149,199,5,'Cctv'],
- ['arloIn','Cámara Arlo Essential Interior',69,99,129,4,'Camera'],
- ['lock','Cerradura',149,199,null,4,'LockKeyhole'],
- ['smoke','Detector de humo',39,59,79,2,'AlarmSmoke'],
- ['shock','Detector Shocksensor',39,49,59,1.50,'DoorOpen'],
- ['hub','Estación base Arlo (HUB)',39,null,null,0,'Router'],
- ['photo','Fotodetector',79,109,129,3,'Scan'],
- ['reader','Lector de entrada',59,79,99,2,'Tablet'],
- ['keys','Llaves inteligentes',2,5,10,0,'KeyRound'],
- ['remotes','Mandos a distancia',35,45,69,0,'Radio'],
- ['outside','Panel de control exterior',49,null,null,0,'PanelTop'],
- ['solar','Panel Solar Arlo Essential',29,null,null,0,'Zap'],
- ['perimeter','Perimetral',139,159,199,4,'Scan'],
- ['sos','Pulsador SOS',39,59,79,2,'Bell'],
- ['nfc','Stickers (Etiqueta NFC)',2,5,10,0,'Tag'],
- ['zero','Zerovisión',129,149,199,3,'Shield'],
- ['lockPanel','Cerradura + Panel exterior',149,199,null,4,'LockKeyhole'],
- ['lockFull','Cerradura, Panel y stickers',149,null,null,4,'KeySquare'],
- ['exterior1','Pack Arlo Essential Exterior',129,149,199,5,'Cctv'],
- ['exterior2','Pack Arlo Essential Exterior 2',199,249,299,9,'Cctv'],
- ['exterior3','Pack Arlo Essential Exterior 3',269,299,349,12,'Cctv'],
- ['exterior4','Pack Arlo Essential Exterior 4',329,349,399,15,'Cctv'],
- ['exterior5','Pack Arlo Essential Exterior 5',419,449,499,18,'Cctv'],
- ['exterior6','Pack Arlo Essential Exterior 6',499,529,549,21,'Cctv'],
- ['interior3','Pack Arlo Essential Interior 3',159,199,249,10,'Camera'],
- ['blind3','Pack Blindaje de accesos x3',99,129,null,4,'DoorOpen'],
- ['blind4','Pack Blindaje de accesos x4',99,129,null,4,'DoorOpen'],
- ['blind5','Pack Blindaje de accesos x5',99,129,null,4,'DoorOpen'],
- ['blind6','Pack Blindaje de accesos x6',99,129,null,4,'DoorOpen'],
- ['protection','Pack Protección Exterior',239,279,329,9,'ShieldCheck'],
- ['perimeter2','Pack Perimetral x2',269,299,349,7,'Scan'],
- ['photo2','Pack Fotodetector x2',149,179,199,5,'Scan'],
- ['panelNfc','Panel exterior y stickers',49,null,null,0,'PanelTop']
-];
 const list=entries.map(([key,name,l,m,h,fee,icon],i)=>({
  key,name,icon,group:i<17?'extras':'packs',amounts:[l,m,h].map(n=>n==null?null:Math.round(n*100)),fee:Math.round(fee*100)
 }));
@@ -94,4 +57,4 @@ function warn(q){
  return ''
 }
 globalThis.Rates={list,byKey,bands,fresh,init,get,only,forbidden,fee,unit,short,summary,warn};
-})();
+};

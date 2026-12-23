@@ -1,0 +1,49 @@
+/* Acceso. El formulario solo se muestra después de comprobar el acceso recordado. */
+#access{position:fixed;inset:0;display:flex;flex-direction:column;align-items:center;overflow:auto;overscroll-behavior:contain;background:radial-gradient(ellipse at 50% 30%,white,transparent 71%),#f2f4f7;padding:max(20px,env(safe-area-inset-top)) max(16px,env(safe-area-inset-right)) max(16px,env(safe-area-inset-bottom)) max(16px,env(safe-area-inset-left))}
+#boot,#bootIssue,#gate{margin:auto;flex:none;text-align:center;width:min(100%,416px)}
+#boot,#bootIssue{font-size:.94rem;color:#59606e;line-height:1.55}
+#boot{animation:appear .12s .22s both}
+#retryAccess{margin-top:24px}
+@keyframes appear{from{opacity:0}to{opacity:1}}
+@keyframes spin{to{transform:rotate(1turn)}}
+.loader,#unlockForm[aria-busy=true] #submitCode i{border-radius:50%;border:2px solid #ffffff65;border-top-color:white;animation:spin .72s linear infinite;width:18px;height:18px;display:inline-block}
+.loader{width:28px;height:28px;border-color:#e7002b24;border-top-color:var(--accent);margin:0 auto 15px;display:block}
+.entry-card{border:1px solid #e4e6ec;border-radius:26px;box-shadow:0 12px 32px #1c28430b,0 2px 6px #1c284306;background:white;overflow:hidden}
+.entry-art{position:relative;height:146px;isolation:isolate;display:flex;align-items:center;justify-content:center;overflow:hidden;background:radial-gradient(ellipse at 50% -18%,white 8%,transparent 77%),linear-gradient(180deg,#f6f7fa,#eff1f5 86%,white 86%)}
+.entry-art:before{content:'';position:absolute;inset:0 0 14%;background-image:radial-gradient(#d3d9e3 1px,transparent 1.15px);background-size:15px 15px;mask-image:linear-gradient(180deg,#0009,transparent)}
+.entry-art img{position:absolute;height:auto;display:block}
+.entry-art .entry-home{width:44%;bottom:4%;left:-1%}
+.entry-art .entry-shop{width:43%;bottom:5%;right:0}
+.entry-art .entry-icon{z-index:1;bottom:2%;width:18%;max-width:76px;border-radius:27%;box-shadow:0 0 0 5px white,0 9px 18px #3f122020}
+.entry-content{padding:18px clamp(17px,7vw,34px) 25px}
+.entry-logo{display:block;width:85px;height:auto;margin:0 auto 9px}
+#gateTitle{font-size:clamp(1.23rem,5.75vw,1.53rem);line-height:1.25;font-weight:700;letter-spacing:-.043em}
+.entry-intro{font-size:clamp(.827rem,3.55vw,.9rem);color:#5d6473;margin-top:8px;line-height:1.45}
+#unlockForm{margin:25px auto 0}
+.entry-input{position:relative;display:block;width:100%;isolation:isolate;cursor:text}
+#passcode{position:absolute;inset:0;z-index:2;opacity:0;font:20px/1 system-ui;width:100%;height:100%;padding:0;border:0;margin:0;cursor:text}
+.pin-cells{display:grid;grid-template-columns:repeat(6,1fr);gap:clamp(5px,1.8vw,9px);width:100%;pointer-events:none}
+.pin-cells i{display:grid;place-items:center;background:#fafbfc;border:1.5px solid #ced3dc;border-radius:11px;width:100%;aspect-ratio: .86;max-height:58px;min-height:44px;transition:border-color .15s,background .15s}
+.pin-cells i:after{content:'';width:7px;height:7px;border-radius:100%;background:#c9cdd5}
+.pin-cells i.filled{background:white;border-color:#8e95a2}
+.pin-cells i.filled:after{width:12px;height:12px;background:var(--ink)}
+#passcode:focus+.pin-cells i.active{border-color:var(--accent);background:white;box-shadow:0 0 0 3px #e7002b14}
+#passcode:focus+.pin-cells i.active:not(.filled):after{width:2px;height:20px;border-radius:1px;background:var(--accent)}
+#passcode[aria-invalid=true]+.pin-cells i{border-color:#e7002b95}
+#unlockError:not(:empty){font-size:.84rem;color:#bb0023;line-height:1.4;margin-top:11px;text-align:left}
+#submitCode{width:100%;min-height:49px;gap:9px;font-size:.965rem;border-radius:12px;margin:18px 0 0}
+#submitCode:disabled{opacity:.9;cursor:progress}
+#unlockForm[aria-busy=true] svg{display:none}
+#rememberNote{margin:15px auto 0;font-size:.79rem;line-height:1.55;color:#656c7a}
+.entry-install:has(#installApp:not([hidden])){margin-top:15px}
+.entry-install #installApp{border:0;display:inline-flex;gap:8px;min-height:43px;background:transparent;color:#4a5260;font-size:.9rem}
+.entry-install #installApp:hover{background:#e8ebf0;color:var(--ink)}
+.entry-install #installApp em,.entry-install #installApp svg{display:inline}
+.access-settings{border-top:1px solid var(--line);margin-top:20px;padding-top:13px}
+.access-settings button{min-height:36px}
+.access-settings p{font-size:.81rem;color:#646b78;line-height:1.5;margin:1px 0 0}
+@media(max-width:365px){.entry-art{height:117px}.entry-content{padding:17px 17px 21px}#unlockForm{margin-top:19px}}
+@media(max-height:620px){.entry-art{display:none}.entry-content{padding-block:21px}#unlockForm{margin-top:18px}.entry-install:has(#installApp:not([hidden])){margin-top:7px}}
+@media(max-height:395px){#access{padding-block:8px}.entry-logo{display:none}.entry-content{padding-block:14px}#submitCode{margin-top:12px}#rememberNote{margin-top:10px}}
+@media(prefers-reduced-motion:reduce){.loader,#boot,#unlockForm[aria-busy=true] #submitCode i{animation:none}.pin-cells i{transition:none}}
+@media(forced-colors:active){.pin-cells i:after{forced-color-adjust:none}.pin-cells i.filled:after{background:CanvasText}#passcode:focus+.pin-cells i.active{outline:2px solid Highlight}}

@@ -1,0 +1,37 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 200 140">
+<defs>
+ <linearGradient id="stone" x2="0.7" y2="1"><stop stop-color="#fff"/><stop offset="1" stop-color="#e1e4e9"/></linearGradient>
+ <linearGradient id="roof" x2=".35" y2="1"><stop stop-color="#ff6565"/><stop offset="1" stop-color="#df0028"/></linearGradient>
+ <linearGradient id="tile" x2=".45" y2="1"><stop stop-color="#b30d26"/><stop offset="1" stop-color="#f42a3e"/></linearGradient>
+ <linearGradient id="glass" x2=".5" y2="1"><stop stop-color="#293443"/><stop offset="1" stop-color="#8391a1"/></linearGradient>
+ <linearGradient id="leaf" x2="1" y2=".6"><stop stop-color="#a8bf9f"/><stop offset="1" stop-color="#58735c"/></linearGradient>
+ <linearGradient id="shade" x2="0" y2="1"><stop stop-color="#a0a9b5"/><stop offset=".45" stop-color="#ced3d7"/><stop offset="1" stop-color="#b9c3cf"/></linearGradient>
+ <filter id="blur" x="-35%" y="-70%" width="180%" height="250%"><feGaussianBlur stdDeviation="4.3"/></filter>
+</defs>
+<path d="M17 96 115 74 190 96 114 130Z" fill="#252532" opacity=".19" filter="url(#blur)"/>
+<path d="m22 97 60-21 100 19-1 5-65 27-93-25Z" fill="#b5bdc6"/><path d="m22 97 65-23 95 21-66 28Z" fill="#e1e4e5"/>
+<path d="M35 94V61l34-36 38 38v51z" fill="url(#stone)"/><path d="M107 114V62l53-14v46Z" fill="url(#shade)"/>
+<path d="M69 25 120 14 164 47l-57 18Z" fill="url(#roof)"/>
+<path d="M70 25 119 14l4 2-52 11-40 38-4-1Z" fill="#ff8f88"/>
+<path d="M28 64 69 25l42 41-4 5L69 34 31 69Z" fill="url(#tile)"/>
+<path d="M111 66 164 48v5l-57 18Z" fill="#a90c23"/>
+<path d="M111 66 69 25l51-11 45 34Z" fill="url(#roof)"/>
+<path d="M112 66 164 48" stroke="#f86268" stroke-width="2"/>
+<path d="M128 31V13l10 2v23Z" fill="#c3c6cd"/><path d="m138 15 7-2v20l-7 5Z" fill="#e4e7e9"/><path d="m127 14 11 2 8-3-10-2Z" fill="#fff"/>
+<path d="M62 50 76 53v13l-14-3Z" fill="url(#glass)" stroke="#fff" stroke-width="2.3"/>
+<path d="M69 52v13m-7-8 14 3" stroke="#ebedf0" stroke-width="1.2"/>
+<path d="m45 71 15 4v17l-15-4Zm38 9 14 4v17l-14-4Z" fill="url(#glass)" stroke="#fafafa" stroke-width="2.3"/>
+<path d="M52 73v17m38-8v17" stroke="#e5eaef" stroke-width="1.5"/>
+<path d="m64 76 15 4v26l-15-4Z" fill="#4a5360" stroke="#f7f7f7" stroke-width="2"/>
+<path d="m67 81 9 2v7l-9-2Z" fill="#9ba8b5"/><path d="m76 95v3" stroke="white" stroke-width="1.5"/>
+<path d="m57 104 8-3 15 4-6 4Z" fill="white"/><path d="m57 104 17 5 6-4v3l-6 4-17-5Z" fill="#b1bac5"/>
+<path d="M112 87 134 66l20 12v30l-42 9Z" fill="url(#stone)"/>
+<path d="M154 78 174 72v27l-20 9Z" fill="url(#shade)"/>
+<path d="m109 87 25-24 22 13-1 6-21-13-24 22Z" fill="#b30923"/>
+<path d="M134 63 154 57l24 13-22 8Z" fill="url(#roof)"/><path d="m156 78 22-8v4l-23 8Z" fill="#9a0d21"/>
+<path d="m117 90 31-7v25l-31 8Z" fill="#6e7c89" stroke="#fff" stroke-width="2.4"/><path d="M118 96l29-7m-29 12 29-7m-29 12 29-7m-29 12 29-7" stroke="#afb8c2" stroke-width="1.6"/>
+<rect x="28" y="81" width="4" height="19" rx="1" fill="#655c59"/><path d="M30 46C26 46 16 70 17 82c1 12 24 11 24-1 0-13-6-35-11-35Z" fill="url(#leaf)"/>
+<path d="M43 99c-6-8 3-16 10-10 8-4 11 9 6 14Z" fill="url(#leaf)"/>
+<path d="M85 110c-7-8 4-17 10-9 10-4 14 10 5 13Z" fill="url(#leaf)"/>
+<path d="M171 101c-8-13 3-22 9-16 9 0 8 11 0 14Z" fill="url(#leaf)"/>
+</svg>

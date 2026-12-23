@@ -1,0 +1,98 @@
+<!doctype html>
+<html lang="es">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="theme-color" content="#ffffff">
+<meta name="robots" content="noindex,nofollow">
+<title>Presupuestos de alarmas · Verisure</title>
+<meta name="description" content="Prepara presupuestos personalizados de alarmas para viviendas y negocios y descárgalos en PDF.">
+<link rel="icon" type="image/png" href="assets/marca.png">
+<link rel="preload" href="assets/R.woff" as="font" type="font/woff" crossorigin>
+<link rel="preload" href="assets/B.woff" as="font" type="font/woff" crossorigin>
+<link rel="stylesheet" href="base.css">
+<link rel="stylesheet" href="styles.css">
+<link rel="stylesheet" href="tarifas.css">
+<script defer src="assets/icons.js"></script>
+<script defer src="assets/resources.js"></script>
+<script defer src="assets/qr.js"></script>
+<script defer src="model.js"></script>
+<script defer src="tarifas.js"></script>
+<script defer src="document.js?v=2"></script>
+<script defer src="app.js?v=2"></script>
+</head>
+<body>
+<header class="mainbar">
+ <div class="topwrap">
+  <div class="brand"><img src="assets/marca.png" alt="Verisure" width="92" height="40"><strong>Presupuestos</strong></div>
+  <div class="actions">
+   <button class="btn plain" data-act="history" aria-label="Historial" title="Historial" data-icon="History"><span>Historial</span></button>
+   <i class="navline"></i>
+   <button class="btn plain new" data-act="new" title="Nuevo presupuesto" aria-label="Nuevo presupuesto" data-icon="Plus"><span>Nuevo</span></button>
+   <button class="btn border save" data-act="save" aria-label="Guardar" title="Guardar presupuesto" data-icon="Save"><span>Guardar</span></button>
+   <button class="btn primary desktop" data-act="download" data-icon="Download">Descargar PDF</button>
+   <button class="profile" data-act="profile" aria-label="Mis datos de asesor" title="Mis datos de asesor"><span id="avatar">JC</span><i data-icon="ChevronDown"></i></button>
+  </div>
+ </div>
+</header>
+<main>
+ <section class="builder" id="builder" aria-label="Editor de presupuestos">
+  <div class="editor">
+   <div class="heading">
+    <h1 id="quoteTitle">Nuevo presupuesto</h1>
+    <button class="ref" data-act="ref" title="Editar número de presupuesto"><span id="ref"></span><i data-icon="Pencil"></i></button>
+   </div>
+   <div class="types" role="group" aria-label="Tipo de presupuesto">
+    <button data-act="type" data-value="home" class="kind" aria-pressed="false"><span class="radio"></span><strong>Vivienda</strong><img alt="" src="assets/vivienda.svg"></button>
+    <button data-act="type" data-value="business" class="kind" aria-pressed="true"><span class="radio"></span><strong>Negocio</strong><img alt="" src="assets/negocio.svg"></button>
+   </div>
+   <form id="form" autocomplete="off" novalidate></form>
+   <div class="bottom-actions">
+    <button class="btn border" data-act="save" data-icon="Save">Guardar</button>
+    <button class="btn border share" data-act="share" data-icon="Share2">Compartir PDF</button>
+    <button class="btn primary desktop" data-act="download" data-icon="Download">Descargar PDF</button>
+   </div>
+   <div id="storageHint" class="helper local" data-icon="LockKeyhole">Los borradores y el historial se guardan en este navegador.</div>
+  </div>
+ </section>
+ <section class="viewer" id="viewer" aria-label="Vista previa del documento">
+  <div class="viewhead">
+   <div class="viewtools">
+    <h2 data-icon="Eye">Vista previa</h2>
+    <div class="toolbuttons">
+     <div class="selectwrap layoutselect">
+      <select id="style" aria-label="Diseño del PDF"><option value="modern">Moderno</option><option value="classic">Clásico</option></select>
+      <i data-icon="ChevronDown"></i>
+     </div>
+     <i class="navline"></i>
+     <div class="zoom">
+      <button class="iconbtn" data-act="out" data-icon="Minus" title="Alejar" aria-label="Alejar"></button>
+      <button class="level" id="zoomLevel" data-act="fit" title="Ajustar al ancho">100 %</button>
+      <button class="iconbtn" data-act="in" data-icon="Plus" title="Acercar" aria-label="Acercar"></button>
+     </div>
+     <i class="navline"></i>
+     <button class="iconbtn" id="expand" data-act="full" aria-label="Ampliar vista previa" title="Ampliar vista previa" data-icon="Maximize"></button>
+     <button class="iconbtn" id="closePreview" data-act="closeview" aria-label="Cerrar vista previa" title="Cerrar" data-icon="X"></button>
+    </div>
+   </div>
+  </div>
+  <div id="scrollPaper" class="scroll-paper" tabindex="0">
+   <div class="paper-track"><div id="paper"></div></div>
+   <div class="paper-info" id="paperInfo"></div>
+  </div>
+  <div class="preview-foot">
+   <button class="btn border" data-act="closeview" data-icon="PenLine">Editar</button>
+   <button class="btn border share" data-act="share" data-icon="Share2">Compartir</button>
+   <button class="btn primary" data-act="download" data-icon="Download">Descargar PDF</button>
+  </div>
+ </section>
+</main>
+<footer class="mobilebar">
+ <button class="btn border" data-act="full" data-icon="Eye">Vista previa</button>
+ <button class="btn primary" data-act="download" data-icon="Download">Descargar PDF</button>
+</footer>
+<dialog id="dialog" aria-labelledby="modalTitle"></dialog>
+<div id="toast" role="status" aria-live="polite"></div>
+<noscript>Activa JavaScript para crear tu presupuesto.</noscript>
+</body>
+</html>

@@ -274,3 +274,35 @@ body.bigview #toast{bottom:calc(86px + env(safe-area-inset-bottom))}
  .base-total{font-size:.8rem}
 }
 @media(max-width:425px){#body-offer>.grid>.field{grid-column:1/-1}}
+
+/* Oferta individual del equipo y de la cuota */
+.part-block{padding-block:3px 17px}
+.part-block+.part-block{padding-top:12px;border-top:1px solid var(--line)}
+.part-heading,.setup-price{display:flex;align-items:center;justify-content:space-between;gap:8px}
+.part-heading{min-height:36px;margin-bottom:7px;flex-wrap:wrap}
+.part-heading h3,.setup-price strong{font-size:.96rem;letter-spacing:-.02em}
+.part-heading .link{min-height:34px;font-size:.81rem;gap:5px}
+.part-heading .icon{width:15px;height:15px}
+.part-prices{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:13px 15px}
+.part-prices .price-offer>span:first-child{color:#ae0021;font-weight:650}
+.price-offer input.currency:not([type=checkbox]){background:#fff8f9;border-color:#efbcc5;font-weight:650;color:#ab0020}
+.price-offer input.currency:not([type=checkbox]):focus{border-color:var(--active);background:#fff}
+.price-offer input.currency::placeholder{font-weight:400;color:#757984}
+#body-offer input.currency[aria-invalid=true]{border-color:#d50029;background:#fff2f4}
+.setup-price{border-top:1px solid var(--line);padding-top:17px}
+.prices+.setup-price{margin-top:16px}
+.setup-price small{display:block;color:var(--muted);font-size:.8rem;margin-top:1px}
+.setup-price .field{width:calc(50% - 7.5px);max-width:176px}
+.setup-price .field>span:first-child{display:none}
+@media(max-width:540px){
+ .part-prices{gap:11px 10px}
+ .part-prices .field{font-size:.84rem;gap:6px}
+ .part-heading{margin-bottom:5px}
+ .setup-price .field{width:calc(50% - 5px)}
+}
+@media(max-width:360px){
+ .part-heading .link{font-size:.75rem}
+ .part-heading .icon{display:none}
+ .part-prices .field{font-size:.78rem}
+ .part-heading h3,.setup-price strong{font-size:.89rem}
+}

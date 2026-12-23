@@ -29,7 +29,7 @@ if(draft&&!q.uid){
  for(const [type,variant] of Object.entries(other))Model.updateDraft(variant,type)
 }
 let dirty=draft?.dirty||false,tab='base',more=false,zoom=100,pages=[],currentEdit=null,renderFrame=0;
-const dataKeys=['parts','byPart','base','extras','installOld','install','monthlyOld','monthly','anti','example','contactName','notes','months','terms','intro','headline','vat','rates'];
+const dataKeys=['parts','byPart','setup','base','extras','installOld','install','monthlyOld','monthly','anti','example','contactName','notes','months','terms','intro','headline','vat','rates'];
 const defaultOpen={customer:true,equipment:true,offer:true,advisor:false,terms:false};
 let expanded={...defaultOpen};
 const getProp=(key,obj=q)=>key.split('.').reduce((value,k)=>value[k],obj);
@@ -121,19 +121,36 @@ function priceRow(label,key){
 function componentGrid(){
  const row=part=>{
   const label=Model.partName(q.type,part);
-  const price=(key,title)=>field('parts.'+part+'.'+key,title,'0,00',{currency:true,max:13,aria:label+' · '+title});
-  return '<strong class="cost-name">'+e(label)+'</strong>'+price('install','Equipo')+price('monthly','Cuota mensual')
+  const price=(key,title,promo=false)=>field('parts.'+part+'.'+key,title,promo?'Opcional':'0,00',{
+   currency:true,max:13,aria:label+' · '+title,cls:promo?'price-offer':''
+  });
+  return '<section class="part-block" aria-label="'+e(label)+'">'+
+   '<div class="part-heading"><h3>'+e(label)+'</h3>'+
+   action('clear-offer','Quitar oferta','RotateCcw','link neutral','data-value="'+part+'" aria-label="Quitar oferta de '+e(label)+'" hidden')+'</div>'+
+   '<div class="part-prices">'+price('install','Equipo')+price('monthly','Cuota mensual')+
+   price('installOffer','Precio de oferta',true)+price('monthlyOffer','Cuota de oferta',true)+'</div></section>'
  };
- return '<div class="prices part-prices"><span class="muted">Concepto</span><span class="muted">Equipo</span><span class="muted">Cuota mensual</span>'+
-  Model.partKeys(q).map(row).join('')+'</div><div class="base-total" id="partSum"></div>'
+ return Model.partKeys(q).map(row).join('')
+}
+function clearOffer(part){
+ if(!q.byPart||!Model.partKeys(q).includes(part))return;
+ for(const key of ['installOffer','monthlyOffer']){
+  q.parts[part][key]='';
+  form.querySelector('[data-key="parts.'+part+'.'+key+'"]').value=''
+ }
+ Model.syncPrices(q);change();
+ form.querySelector('[data-key="parts.'+part+'.installOffer"]').focus({preventScroll:true});
 }
 function offer(){
  const single='<div class="prices"><span class="muted">Concepto</span><span class="muted">Precio inicial</span><span class="muted">Precio final</span>'+
-  priceRow('Equipo e instalación','install')+priceRow('Cuota mensual','monthly')+'</div>';
+  priceRow('Equipo','install')+priceRow('Cuota mensual','monthly')+'</div>';
  return '<div class="mode-menu"><div class="segmented" role="group" aria-label="Precios de la oferta base">'+
   ['Por producto','Precio global'].map((label,i)=>'<button type="button" class="tab" data-act="price-mode" data-value="'+i+'" aria-pressed="'+(Boolean(q.byPart)===(i===0))+'">'+label+'</button>').join('')+'</div></div>'+
   '<p id="baseHint" class="helper" hidden></p><p id="priceDescription" class="helper"></p>'+
-  (q.byPart?componentGrid():single)+'<div id="savings" class="savings" hidden></div>'+
+  (q.byPart?componentGrid():single)+
+  '<div class="setup-price"><div><strong>Instalación</strong><small>Pago único</small></div>'+
+  field('setup','Instalación','Sin añadir',{currency:true,max:13,aria:'Precio de instalación · pago único'})+'</div>'+
+  '<div class="base-total" id="partSum" aria-live="polite"></div><div id="savings" class="savings" hidden></div>'+
   '<div class="prices-nav plan-tools">'+action('restore-plan','Restablecer PreSense','RotateCcw')+action('reset-price','Borrar importes','Trash2','link neutral')+'</div>'+
   '<div class="grid spaced">'+field('headline','Título de la oferta','Oferta especial',{max:45})+
   selectField('vat','Impuestos',['IVA incluido','IVA no incluido','Exento de IVA','IGIC incluido','IGIC no incluido','Impuestos incluidos','Impuestos no incluidos',''].map(v=>[v,v||'Sin indicación']),q.vat)+
@@ -154,12 +171,12 @@ function switchPricing(split){
  if(!split)return apply();
  const test={...q,parts:q.parts||Model.partsFor(q.type),byPart:true};
  Model.syncPrices(test);
- if(!q.installOld&&!q.monthlyOld&&['install','monthly'].every(k=>cents(q[k])===cents(test[k])))return apply();
+ if(['installOld','monthlyOld','install','monthly'].every(k=>cents(q[k])===cents(test[k])))return apply();
  modal('Usar precios por producto','<p>El desglose sustituirá los precios y descuentos globales. Se conservarán los extras y packs.</p>',{label:'Usar desglose',action:()=>{close();apply()}})
 }
 function restorePlan(){
  const start=fresh(q.ref,q.type);
- modal('Restablecer PreSense','<p>Se aplicarán los precios de '+e(Model.equipmentName(start))+', con '+start.months+' meses de permanencia y '+start.vat+'.</p><p>El equipo suma '+money(cents(start.install))+' y la cuota es de '+money(cents(start.monthly))+' al mes, antes de añadir extras y packs. Se conservarán los dispositivos y los datos del cliente.</p>',{
+ modal('Restablecer PreSense','<p>Se aplicarán los precios de '+e(Model.equipmentName(start))+', con '+start.months+' meses de permanencia y '+start.vat+'.</p><p>El equipo y la instalación suman '+money(Doc.basePrice(start,'install').now)+' y la cuota es de '+money(cents(start.monthly))+' al mes, antes de añadir extras y packs. Se conservarán los dispositivos y los datos del cliente.</p>',{
   label:'Restablecer',action:()=>{
    close();Model.restore(q);refreshOffer();$('#body-terms').innerHTML=termsHTML()
   }
@@ -168,14 +185,28 @@ function restorePlan(){
 function updatePricing(){
  refreshRateTotals();
  const el=$('#priceDescription');if(!el)return;
- el.textContent=q.byPart?'Edita el equipo y la cuota de cada producto.':q.example?'Importes del ejemplo de negocio.':'Indica el precio final. Si hay descuento, añade el precio inicial.';
+ el.textContent=q.byPart?'Introduce el precio final de cada oferta. Deja el campo vacío para mantener el precio habitual.':q.example?'Importes del ejemplo de negocio.':'Indica el precio final del equipo y de la cuota. La instalación se suma aparte.';
  const [a,b]=prices(q),msg=[];
  const partSum=$('#partSum');
- if(partSum)partSum.innerHTML='<span>Total base</span><strong>'+money(cents(q.install))+'</strong><strong>'+money(cents(q.monthly))+'/mes</strong>';
+ if(partSum)partSum.innerHTML='<span>Total base</span><strong>'+money(Doc.basePrice(q,'install').now)+'</strong><strong>'+money(Doc.basePrice(q,'monthly').now)+'/mes</strong>';
+ const setup=form.querySelector('input[data-key="setup"]');
+ setup.setAttribute('aria-invalid',String(!!clean(q.setup)&&cents(q.setup)==null));
+ if(q.byPart)for(const part of Model.partKeys(q)){
+  const item=q.parts[part];
+  const reset=form.querySelector('[data-act="clear-offer"][data-value="'+part+'"]');
+  reset.hidden=!clean(item.installOffer)&&!clean(item.monthlyOffer);
+  for(const key of ['install','monthly']){
+   const p=Model.partPrice(item,key);
+   for(const name of [key,key+'Offer']){
+    const input=form.querySelector('[data-key="parts.'+part+'.'+name+'"]');
+    input.setAttribute('aria-invalid',String(p.error===name));
+   }
+  }
+ }
  const timing=q.months===''?'':Number(q.months)===0?'Sin permanencia':q.months+(Number(q.months)===1?' mes':' meses');
  const title=Model.mainName(q.type)+(q.anti?' + Full PreSense':'');
  $('#offerSummary').innerHTML='<span class="plan-lead"><strong>'+e(title)+'</strong>'+icon('Pencil')+'</span>'+
-  '<span class="plan-figures"><span><small>Equipo</small><b>'+money(a.now)+'</b></span><span><small>Cuota mensual</small><b>'+money(b.now)+'</b></span>'+
+  '<span class="plan-figures"><span><small>Total inicial</small><b>'+money(a.now)+'</b></span><span><small>Cuota mensual</small><b>'+money(b.now)+'</b></span>'+
   (timing?'<span><small>Permanencia</small><b>'+e(timing)+'</b></span>':'')+'</span>'+
   '<small>'+e([q.vat,Rates.summary(q).paid?'Incluye extras y packs':''].filter(Boolean).join(' · '))+'</small>';
  if(a.old!=null)msg.push(money(a.old-a.now)+' en equipo e instalación');
@@ -256,7 +287,7 @@ function refreshRateTotals(){
  $('#baseExample').hidden=!(q.example&&cfg.mode!=='none'&&(s.lines.length||cfg.appendix!=='off'));
  const [a,b]=prices(q);
  const total=(label,cost,fee)=>'<div class="rate-sum-line"><span>'+e(label)+'</span><b>'+money(cost)+'</b><b>'+money(fee)+'/mes</b></div>';
- const base=key=>cents(q[key])??cents(q[key+'Old']);
+ const base=key=>Doc.basePrice(q,key).now;
  const withBase=base('install')!=null||base('monthly')!=null;
  $('#rateTotals').innerHTML=(withBase?total(q.example?'Oferta base del ejemplo':'Oferta base',base('install'),base('monthly')):'')+
  total('Extras y packs '+s.netTag,s.charge,s.feeTotal)+
@@ -528,9 +559,9 @@ function removeItem(index){
  }})
 }
 function clearPrices(){
- if(!q.byPart&&!['installOld','install','monthlyOld','monthly'].some(k=>q[k]))return toast('Los importes ya están vacíos');
- modal('Borrar importes','<p>Se vaciarán los importes de la oferta base y se usará el precio global. Se conservan los extras y packs seleccionados.</p>',{label:'Borrar importes',danger:true,action:()=>{
-  Object.assign(q,Model.emptyPrice,{byPart:false,parts:null,example:false});close();refreshOffer()
+ if(!q.byPart&&!['setup','installOld','install','monthlyOld','monthly'].some(k=>q[k]))return toast('Los importes ya están vacíos');
+ modal('Borrar importes','<p>Se borrarán los precios de los productos, sus ofertas y el importe de instalación. Se usará el precio global. Se conservan los extras y packs seleccionados.</p>',{label:'Borrar importes',danger:true,action:()=>{
+  Object.assign(q,Model.emptyPrice,{setup:'',byPart:false,parts:null,example:false});close();refreshOffer()
  }})
 }
 function saveQuote(notify=true){
@@ -621,16 +652,18 @@ function validate(){
  const hasTable=q.rates.items.length>0||q.rates.appendix!=='off';
  if(!q.base.length&&!q.extras.length&&!hasTable)return err('equipment',null,'Añade un dispositivo al presupuesto');
  if(q.rates.mode==='none')return true;
+ if(clean(q.setup)&&cents(q.setup)==null)return err('offer','setup','Revisa el importe de instalación. Usa un precio desde 0 € con un máximo de dos decimales.');
  if(q.byPart){
   for(const part of Model.partKeys(q))for(const key of ['install','monthly']){
-   if(cents(q.parts[part][key])==null)return err('offer','parts.'+part+'.'+key,'Revisa el importe de '+Model.partName(q.type,part)+'. Escribe 0 si está incluido.')
+   const bad=Model.partPrice(q.parts[part],key).error;
+   if(bad)return err('offer','parts.'+part+'.'+bad,'Revisa '+(key==='install'?'el precio':'la cuota')+' de '+Model.partName(q.type,part)+'. Usa un importe desde 0 € con un máximo de dos decimales.')
   }
   return true
  }
  const tableOnly=hasTable&&['install','installOld','monthly','monthlyOld'].every(k=>!clean(q[k]));
  for(const key of ['install','monthly']){
   for(const k of [key,key+'Old'])if(clean(q[k])&&cents(q[k])==null)return err('offer',k,'Usa un importe en euros con un máximo de dos decimales');
-  if(!tableOnly&&cents(q[key])==null&&cents(q[key+'Old'])==null)return err('offer',key,key==='install'?'Indica el precio de equipo e instalación':'Indica el precio de la cuota mensual');
+  if(!tableOnly&&cents(q[key])==null&&cents(q[key+'Old'])==null)return err('offer',key,key==='install'?'Indica el precio del equipo':'Indica el precio de la cuota mensual');
   if(cents(q[key+'Old'])!=null&&cents(q[key])!=null&&cents(q[key+'Old'])<cents(q[key]))return err('offer',key+'Old','El precio inicial es inferior al precio final. Revísalo o déjalo vacío.')
  }
  return true
@@ -708,6 +741,7 @@ document.addEventListener('click',ev=>{
   case 'edit-price':openSection('offer');break;
   case 'price-mode':switchPricing(value==='0');break;
   case 'restore-plan':restorePlan();break;
+  case 'clear-offer':clearOffer(value);break;
   case 'open-record':case 'delete-record':case 'copy-record':handleRecord(act,uid);break;
   case 'download':exportDoc(false);break;
   case 'share':exportDoc(true);break;

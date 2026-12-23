@@ -15,14 +15,21 @@ function cents(v){
 }
 function money(n){return n==null?'Por definir':Math.floor(n/100).toString().replace(/\B(?=(\d{3})+(?!\d))/g,'.')+','+String(n%100).padStart(2,'0')+' €'}
 const fields=['install','monthly'];
+// La instalación se suma una vez al pago inicial, sin cambiar la cuota ni el ahorro.
+function basePrice(q,key,withSetup=true){
+ const before=cents(q[key+'Old']),current=cents(q[key]),base=current??before;
+ const setup=key==='install'&&withSetup&&clean(q.setup)?cents(q.setup):0;
+ const invalid=setup==null||(q.byPart&&base==null);
+ return {invalid,old:!invalid&&before!=null&&current!=null&&before>current?before+setup:null,
+  now:invalid||base==null&&!setup?null:(base??0)+setup}
+}
 function prices(q){
  const extra=Rates.summary(q);
  return fields.map((key,i)=>{
-  const old=cents(q[key+'Old']),now=cents(q[key]),add=extra[key];
-  const base=now??old;
+  const {old,now,invalid}=basePrice(q,key),add=extra[key];
   return {key,label:i?'Cuota mensual':'Equipo e instalación',
-   old:old!=null&&now!=null&&old>now&&add!=null?old+add:null,
-   now:add==null?null:base==null&&!extra.paid?null:(base??0)+add}
+   old:old!=null&&add!=null?old+add:null,
+   now:add==null||invalid||now==null&&!extra.paid?null:(now??0)+add}
  })
 }
 function normalize(str,f){return Array.from(str.normalize('NFC'),c=>fonts[f].map[c]!=null?c:(c==='\t'?' ':'?')).join('')}
@@ -195,15 +202,18 @@ function compose(q){
  }
  const legal=[q.months!==''&&Number(q.months)>0?'Compromiso de permanencia de '+Number(q.months)+' '+(Number(q.months)===1?'mes.':'meses.'):q.months!==''?'Sin compromiso de permanencia.':'',clean(q.terms)].filter(Boolean).join(' ');
  function offer(){
-  const noBase=fields.every(k=>cents(q[k])==null&&cents(q[k+'Old'])==null);
+  const hasSetup=!!clean(q.setup);
+  const noBase=!hasSetup&&fields.every(k=>cents(q[k])==null&&cents(q[k+'Old'])==null);
   if(settings.mode==='none'||(noBase&&!extra.paid&&(extra.lines.length||settings.appendix!=='off')))return;
   const hl=noBase&&extra.paid?'Total de extras y packs':clean(q.headline)||'Oferta especial',tax=q.vat;
   // Solo el modo detallado desglosa los dos productos. Los extras ya están incluidos en pricing.
-  const breakdown=detail&&q.byPart;
-  const rows=breakdown?Model.partKeys(q).map(k=>[
-   k==='primary'?Model.mainName(q.type):Model.fullName,cents(q.parts[k].install),cents(q.parts[k].monthly)
+  const breakdown=detail&&(q.byPart||hasSetup);
+  const rows=breakdown&&q.byPart?Model.partKeys(q).map(k=>[
+   k==='primary'?Model.mainName(q.type):Model.fullName,Model.partPrice(q.parts[k],'install'),Model.partPrice(q.parts[k],'monthly')
   ]):[];
-  if(breakdown&&extra.paid)rows.push(['Extras y packs',extra.install,extra.monthly]);
+  if(breakdown&&!q.byPart)rows.push(['Equipo',basePrice(q,'install',false),basePrice(q,'monthly',false)]);
+  if(breakdown&&hasSetup)rows.push(['Instalación · pago único',{now:cents(q.setup)},null]);
+  if(breakdown&&extra.paid)rows.push(['Extras y packs',{now:extra.install},{now:extra.monthly}]);
   const rowHeight=compact?15.6:17.2;
   const cardH=(compact?74:81)+rowHeight*rows.length;
   const boxH=breakdown?cardH+12:classic?103:compact?101:118;
@@ -224,11 +234,24 @@ function compose(q){
    text('Equipo e instalación',equipment,header,9,'B',muted,'right');
    text('Cuota mensual',end,header,9,'B',muted,'right');
    line(left,header+5,end,boxLine,.65);
+   function productPrice(amount,x,yy){
+    if(amount.old==null){
+     text(money(amount.now),x,yy,10.4,'R',ink,'right',105);
+     return
+    }
+    const before=money(amount.old),after=money(amount.now);
+    const scale=Math.min(1,105/(measure(before,'R',9.1)+measure(after,'B',10.4)));
+    const currentWidth=text(after,x,yy,10.4*scale,'B',red,'right');
+    const leftOfPrice=x-currentWidth-6;
+    const prevWidth=text(before,leftOfPrice,yy,9.1*scale,'R',muted,'right');
+    line(leftOfPrice-prevWidth-.6,yy-3.1*scale,leftOfPrice+.6,muted,.75)
+   }
    rows.forEach(([name,initial,fee],i)=>{
     const yy=header+2+(i+1)*rowHeight;
     text(name,left,yy,classic?11.2:10.1,classic?'T':'R',ink,'left',wide-258);
-    text(money(initial),equipment,yy,10.4,'R',ink,'right',98);
-    text(money(fee),end,yy,10.4,'R',ink,'right',98);
+    productPrice(initial,equipment,yy);
+    if(fee)productPrice(fee,end,yy);
+    else text('—',end,yy,10.4,'R',muted,'right');
    });
    const total=y+cardH-(compact?10:12);
    line(left,total-16,end,boxLine,.85);
@@ -415,5 +438,5 @@ function pdf(pages){
  chunks.push(ascii('xref\n0 '+objs.length+'\n'+offsets.join('\n')+'\ntrailer\n<< /Size '+objs.length+' /Root 1 0 R >>\nstartxref\n'+size+'\n%%EOF\n'));
  return join(chunks)
 }
-globalThis.Doc={compose,svg,pdf,prices,date,money,cents,safe,clean};
+globalThis.Doc={compose,svg,pdf,prices,basePrice,date,money,cents,safe,clean};
 })();

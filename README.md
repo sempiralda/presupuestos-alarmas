@@ -26,6 +26,14 @@ Al crear un presupuesto, **Vivienda** selecciona el Kit PreSense con IVA incluid
 
 Pulsa el resumen para abrir **Oferta económica**. Puedes modificar los importes por producto, introducir un precio global con descuento o recuperar los valores originales con **Restablecer PreSense**. Los cambios de cada tipo se mantienen al alternar entre vivienda y negocio. El historial conserva las condiciones económicas de los presupuestos anteriores.
 
+### Ofertas por producto
+
+En **Oferta económica** elige **Por producto**. Para cada componente puedes escribir el importe final del equipo en **Precio de oferta** y el importe mensual en **Cuota de oferta**. Un campo vacío mantiene la tarifa habitual y un cero aplica el concepto sin coste. **Quitar oferta** recupera los importes habituales de ese producto y conserva los del otro.
+
+**Instalación** permite editar el coste del servicio. Se cobra una vez y se suma al equipo después de aplicar las ofertas. Si el servicio está incluido, escribe cero. Deja el importe en blanco para omitir la línea. El total base ya incluye la instalación.
+
+El PDF con desglose tacha el importe habitual cuando el nuevo es inferior. **Solo totales** muestra el resultado con los extras y **Sin precios** oculta los importes automáticos.
+
 ## Uso
 
 1. Selecciona **Vivienda** o **Negocio** y rellena los datos del cliente.

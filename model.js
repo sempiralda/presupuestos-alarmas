@@ -13,17 +13,26 @@ globalThis.initQuoteModel = function({catalogue,plurals,advisor,samplePrice,pres
  const partName=(type,k)=>k==='primary'?mainName(type):'Full PreSense';
  const partsFor=type=>({primary:{...presets[type].primary},full:{...presets[type].full}});
  const defaults=type=>({vat:type==='home'?'IVA incluido':'IVA no incluido',months:type==='home'?'24':'36'});
- // La suma se hace en céntimos. La oferta global conserva el formato de los presupuestos anteriores.
+ // El campo de oferta es el precio final de ese concepto. Cero es un importe válido.
+ function partPrice(part,key){
+  const standard=Doc.cents(part[key]),offer=part[key+'Offer'];
+  const hasOffer=Boolean(Doc.clean(offer));
+  const now=hasOffer?Doc.cents(offer):standard;
+  const error=standard==null&&(Doc.clean(part[key])||!hasOffer)?key:now==null?key+'Offer':null;
+  return {standard,now:error?null:now,old:!error&&standard!=null&&now<standard?standard:null,error}
+ }
  function syncPrices(q){
   if(!q.byPart)return;
   for(const key of ['install','monthly']){
-   const values=partKeys(q).map(k=>Doc.cents(q.parts[k][key]));
-   q[key]=values.includes(null)?'':Doc.money(values.reduce((a,b)=>a+b,0)).replace(' €','');
-   q[key+'Old']='';
+   const items=partKeys(q).map(k=>partPrice(q.parts[k],key));
+   const now=items.some(p=>p.error)?null:items.reduce((sum,p)=>sum+p.now,0);
+   const usual=items.reduce((sum,p)=>sum+(p.standard??p.now??0),0);
+   q[key]=now==null?'':Doc.money(now).replace(' €','');
+   q[key+'Old']=now!=null&&usual>now?Doc.money(usual).replace(' €',''):'';
   }
  }
  function restore(q){
-  Object.assign(q,defaults(q.type),{parts:partsFor(q.type),byPart:true,example:false,anti:true});
+  Object.assign(q,defaults(q.type),{setup:presets[q.type].setup,parts:partsFor(q.type),byPart:true,example:false,anti:true});
   if(q.terms===shortTerms)q.terms=terms;
   syncPrices(q);
  }
@@ -38,7 +47,9 @@ globalThis.initQuoteModel = function({catalogue,plurals,advisor,samplePrice,pres
  }
  // No reescribir los presupuestos emitidos ni los importes personalizados de un borrador anterior.
  function updateDraft(q,type=q.type){
-  if(q.uid||q.byPart!=null)return;
+  if(q.uid)return;
+  if(q.byPart&&q.setup==null)q.setup=presets[type].setup;
+  if(q.byPart!=null)return;
   const matches=prices=>Object.keys(emptyPrice).every(k=>q[k]===prices[k]);
   const demo=q.example&&matches(samplePrice);
   if(!demo&&!matches(emptyPrice))return;
@@ -46,9 +57,9 @@ globalThis.initQuoteModel = function({catalogue,plurals,advisor,samplePrice,pres
   const def=defaults(type);
   if(q.months==='24')q.months=def.months;
   if(q.vat==='IVA incluido')q.vat=def.vat;
-  q.parts=partsFor(type);q.byPart=true;q.example=false;
+  q.parts=partsFor(type);q.setup=presets[type].setup;q.byPart=true;q.example=false;
   syncPrices(q)
  }
  globalThis.Model={catalogue,plurals,shortTerms,intro,terms,advisor,dates,row,products,fresh,emptyPrice,
-  mainName,fullName,equipmentName,partName,partKeys,partsFor,syncPrices,updateDraft,restore};
+  mainName,fullName,equipmentName,partName,partKeys,partsFor,partPrice,syncPrices,updateDraft,restore};
 };
